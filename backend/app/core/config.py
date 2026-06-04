@@ -9,6 +9,8 @@ class Settings(BaseSettings):
     openrouter_model: str = ""
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
     kubeconfig_path: str = ""
+    supabase_url: str = ""
+    supabase_service_role_key: str = ""
     cors_origins: list[str] = ["http://localhost:3000"]
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")

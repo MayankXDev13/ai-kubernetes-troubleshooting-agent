@@ -1,11 +1,12 @@
 from app.ai.reasoner import reason_about_cluster
-from app.kubernetes.inspectors import InvestigationService
+from app.kubernetes.kubectl_executor import KubectlExecutor
 from app.services.supabase import SupabaseService
 
 
-def run_investigation(user_id: str = "", namespace: str | None = None, supabase: SupabaseService | None = None):
+def run_investigation(user_id: str = "", namespace: str | None = None, supabase: SupabaseService | None = None, context: str | None = None):
     supabase = supabase or SupabaseService()
-    service = InvestigationService()
+    executor = KubectlExecutor(context=context)
+    service = InvestigationService(executor=executor)
     investigation_row = supabase.insert_investigation(user_id=user_id, namespace=namespace)
     investigation_id = investigation_row["id"] if investigation_row else None
     if investigation_id:

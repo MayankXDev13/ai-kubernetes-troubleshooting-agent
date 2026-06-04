@@ -11,11 +11,15 @@ from app.core.config import settings
 @dataclass(slots=True)
 class KubectlExecutor:
     kubeconfig_path: str = settings.kubeconfig_path
+    context: str | None = None
+    # context field defined above (duplicate removed)
 
     def run(self, args: list[str], timeout: int = 30) -> dict[str, object]:
         command = ["kubectl"]
         if self.kubeconfig_path:
             command.extend(["--kubeconfig", self.kubeconfig_path])
+        if self.context:
+            command.extend(["--context", self.context])
         command.extend(args)
 
         logger.info("Running kubectl command: {}", " ".join(command))
@@ -62,3 +66,10 @@ class KubectlExecutor:
             "stderr": completed.stderr,
             "success": success,
         }
+    def list_contexts(self) -> list[str]:
+        """Return list of kubeconfig contexts."""
+        result = self.run(["config", "get-contexts", "-o", "name"], timeout=30)
+        if not result["success"]:
+            logger.error("Failed to list contexts: {}", result.get("stderr"))
+            return []
+        return (result.get("stdout") or "").splitlines()
